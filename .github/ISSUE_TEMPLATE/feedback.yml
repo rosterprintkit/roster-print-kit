@@ -1,0 +1,22 @@
+name: Feedback or problem
+description: Tell me what happened or what you need
+body:
+  - type: markdown
+    attributes:
+      value: "**This page is public. Do not include real player names, photos or rosters.**"
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, or what do you need?
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Your computer and browser
+      placeholder: Windows 11, Chrome
+  - type: textarea
+    id: now
+    attributes:
+      label: How do you make these prints today?
+      description: Optional. It helps decide what to build next.
