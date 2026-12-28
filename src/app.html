@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roster print kit</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'none'; form-action 'none'">
+<style>
+:root{color-scheme:light;--ink:#15171c;--soft:#565c68;--line:#d9dce2;--field:#f3f4f6;--go:#c8321f;--ok:#1c6b3c;--warn:#8a4b00}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1{font-size:22px;line-height:1.1;margin:0}h2{font-size:17px;margin:0 0 8px}p{margin:0 0 8px}
+.small{font-size:14px;color:var(--soft)}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding:14px max(16px,3vw);border-bottom:1px solid var(--line)}
+main{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,320px);min-height:calc(100vh - 74px)}
+main>section{padding:20px max(16px,1.6vw)}
+#stage{background:var(--field);display:flex;flex-direction:column;align-items:center;gap:14px}
+#print{width:100%;max-width:560px;height:auto;box-shadow:0 2px 14px #0003;background:#fff;touch-action:pan-y;cursor:grab}
+fieldset{border:0;padding:0;margin:0 0 22px}legend{font-weight:650;font-size:17px;padding:0;margin-bottom:6px}
+label{display:block;font-size:14px;margin-bottom:10px}
+input,select,button{font:inherit;color:inherit}
+input[type=text],select{width:100%;min-height:44px;padding:8px 10px;border:1px solid #8b919d;border-radius:6px;background:#fff}
+input[type=range]{width:100%;min-height:32px;accent-color:var(--go)}
+input[type=color]{width:100%;height:44px;border:1px solid #8b919d;border-radius:6px;background:#fff;padding:4px}
+input[type=file]{width:100%;font-size:14px;padding:10px;border:1px dashed #8b919d;border-radius:6px;background:#fff}
+button{min-height:44px;padding:8px 16px;border:1px solid #8b919d;border-radius:6px;background:#fff;cursor:pointer}
+button.main{background:var(--go);border-color:var(--go);color:#fff;font-weight:650}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid #1f5fd6;outline-offset:2px}
+#list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+#list button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 8px}
+#list button[aria-current=true]{background:var(--field);box-shadow:inset 0 0 0 2px var(--ink)}
+#list b{display:block;overflow-wrap:anywhere}.ok{color:var(--ok)}.warn{color:var(--warn)}
+#msg{padding:12px max(16px,3vw);background:#fff1e0;color:#5c3200;white-space:pre-line}#msg:empty{padding:0}#warn{padding:12px max(16px,3vw);border-bottom:1px solid var(--line);color:var(--warn);white-space:pre-line}#warn:empty{display:none}#ask{border:2px solid var(--go);border-radius:6px;padding:12px;background:#fff;width:100%;max-width:560px;overflow-wrap:anywhere}#ask[hidden]{display:none}#ask button{width:100%}details{margin:0 0 18px;font-size:14px;overflow-wrap:anywhere}summary{min-height:44px;padding-top:10px;cursor:pointer}
+#sample{background:var(--ink);color:#fff;padding:8px max(16px,3vw);font-size:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+progress{width:100%}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#stage{order:-1;grid-column:1/-1}}
+@media(max-width:620px){main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><div><h1>Roster print kit</h1><span class="small">Your roster and photos stay on this computer. Nothing is uploaded.</span></div>
+<div><button id="stop" hidden>Stop</button> <button id="go" class="main" disabled>Export prints</button></div></header>
+<div id="sample">Sample team with drawn figures. Load your own roster to replace it.</div>
+<div id="msg" role="status" aria-live="polite"></div>
+<div id="warn" role="status"></div>
+<main>
+<section aria-label="Files">
+<fieldset><legend>Roster</legend>
+<label for="fRoster">CSV file with a Name column. Number, Team and Photo columns are optional.</label><input type="file" id="fRoster" accept=".csv,.tsv,.txt,text/csv">
+<p><button id="template" style="margin-top:8px">Save a blank roster</button></p></fieldset>
+<fieldset><legend>Player photos</legend><label for="fPhotos">JPEG, PNG or WebP. Select them all at once.</label><input type="file" id="fPhotos" multiple accept="image/jpeg,image/png,image/webp"><p class="small" id="nPhotos"></p></fieldset>
+<fieldset><legend>Team photos</legend><label for="fTeams">One for each team, named after the team.</label><input type="file" id="fTeams" multiple accept="image/jpeg,image/png,image/webp"><p class="small" id="nTeams"></p></fieldset>
+<details id="spare" hidden><summary id="spareCount"></summary><p id="spareList"></p></details>
+<button id="clear">Remove all photos</button>
+</section>
+<section id="stage" aria-label="Print preview"><div id="ask" hidden><p id="askText"></p><button id="yes" class="main">Yes, this is right</button></div><canvas id="print" width="800" height="1000" role="img" aria-label="Print preview"></canvas><p class="small" id="quality" style="text-align:center"></p></section>
+<section aria-label="Players and layout">
+<fieldset><legend id="who">Player</legend>
+<label>Player photo<select id="pick"></select></label>
+<label>Zoom<input type="range" id="zoom" min="1" max="3" step="0.02"></label>
+<label>Move left or right<input type="range" id="px" min="0" max="1" step="0.01"></label>
+<label>Move up or down<input type="range" id="py" min="0" max="1" step="0.01"></label></fieldset>
+<fieldset><legend id="whichTeam">Team</legend>
+<label>Team photo<select id="teamPick"></select></label>
+<div class="row"><label>Team color<input type="color" id="colour"></label><label>Season<input type="text" id="season" maxlength="40"></label></div></fieldset>
+<h2 id="count" aria-live="polite"></h2><ul id="list"></ul>
+</section>
+</main>
+<script>/*CORE*/</script>
+<script>
+const $ = id => document.getElementById(id), W = 2400, H = 3000, DPI = 300, MIN_DPI = 180;
+const S = { players: [], photos: new Map(), teams: new Map(), skipped: [], st: [], swapped: new Set(), shown: false, pick: {}, crop: {}, teamPick: {}, colour: {}, season: '', cur: 0, sample: false, busy: false, stop: false };
+let ticket = 0;
+
+const say = t => { $('msg').textContent = t; };
+const teamNames = () => [...new Set(S.players.map(p => p.team))];
+const colourOf = t => S.colour[t] || '#1d4f91';
+const cropKey = i => `${S.players[i].id}|${S.st[i]?.file || ''}`;
+const cropOf = i => S.crop[cropKey(i)] || { zoom: 1, px: .5, py: .3 };
+
+// One place decides what is ready, for the list, the button and the export.
+function status() {
+  const autoTeams = Core.matchTeams(teamNames(), [...S.teams.keys()]);
+  const m = Core.matchPhotos(S.players, [...S.photos.keys()], S.players.map(p => S.pick[p.id]));
+  return m.map((b, i) => {
+    if (b.status === 'matched' && !b.chosen && S.swapped.has(S.photos.get(b.file))) b = { ...b, status: 'check', note: 'This photo was replaced' };
+    const t = S.players[i].team, pick = S.teamPick[t], a = autoTeams[t];
+    const teamFile = pick !== undefined ? pick || null : a ? a.file : null, teamSure = !!teamFile && (pick !== undefined || a.sure && !S.swapped.has(S.teams.get(teamFile)));
+    const note = b.status !== 'matched' ? b.note : !teamFile ? 'Team photo needed' : !teamSure ? 'Check the team photo' : b.note;
+    return { ...b, teamFile, teamSure, ready: b.status === 'matched' && teamSure, note };
+  });
+}
+function spares() {
+  const p = new Set(S.st.map(s => s.file)), t = new Set(S.st.map(s => s.teamFile));
+  return [...[...S.photos.keys()].filter(f => !p.has(f)), ...[...S.teams.keys()].filter(f => !t.has(f))];
+}
+function setBusy(on) { S.busy = on; document.querySelectorAll('main input,main select,main button').forEach(e => { e.disabled = on; }); $('go').disabled = on || !S.st.some(s => s.ready); }
+
+function loadImage(file) {
+  return new Promise((ok, no) => { const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => ok({ im, free: () => URL.revokeObjectURL(u) });
+    im.onerror = () => { URL.revokeObjectURL(u); no(new Error(`${file.name} could not be opened as a photo.`)); };
+    im.src = u; });
+}
+
+function fit(c, text, x, y, max, size, weight, font) {
+  do { c.font = `${weight} ${size}px ${font}`; size -= 4; } while (c.measureText(text).width > max && size > 28);
+  c.fillText(text, x, y, max); return size + 4;
+}
+const DISPLAY = '"Avenir Next Condensed","Arial Narrow","Roboto Condensed",Arial,sans-serif';
+function inkFor(hex) { const [r, g, b] = [1, 3, 5].map(i => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b > .36 ? '#14161a' : '#ffffff'; }
+
+// Everything is drawn in 8 x 10 inch print pixels; the preview only scales it.
+const BOX = { team: [120, 120, 2160, 1390], player: [120, 1590, 960, 1290] };
+function draw(c, scale, p, crop, playerImg, teamImg) {
+  const col = colourOf(p.team), ink = inkFor(col);
+  c.setTransform(scale, 0, 0, scale, 0, 0); c.imageSmoothingQuality = 'high';
+  c.fillStyle = col; c.fillRect(0, 0, W, H);
+  const put = (img, [x, y, w, h], crop) => {
+    const f = img && !crop ? Core.contain(img.naturalWidth, img.naturalHeight, x, y, w, h) : null;
+    if (f) { c.fillStyle = '#fff'; c.fillRect(f.x - 16, f.y - 16, f.w + 32, f.h + 32); c.drawImage(img, f.x, f.y, f.w, f.h); return Math.round(img.naturalWidth / (f.w / DPI)); }
+    c.fillStyle = '#fff'; c.fillRect(x - 16, y - 16, w + 32, h + 32);
+    if (!img) { c.fillStyle = '#e4e6ea'; c.fillRect(x, y, w, h); c.fillStyle = '#565c68'; c.textAlign = 'center'; c.font = '600 64px system-ui,sans-serif'; c.fillText('Photo needed', x + w / 2, y + h / 2); c.textAlign = 'left'; return 0; }
+    const r = Core.cover(img.naturalWidth, img.naturalHeight, w, h, crop.zoom, crop.px, crop.py);
+    c.drawImage(img, r.x, r.y, r.w, r.h, x, y, w, h); return Math.round(r.w / (w / DPI));
+  };
+  const td = put(teamImg, BOX.team, null), pd = put(playerImg, BOX.player, crop);
+  c.fillStyle = ink; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  const x = 1190, max = 1090, words = p.name.split(' '), last = words.length > 1 ? words.pop() : '', first = words.join(' ');
+  if (p.number) fit(c, p.number, x - 12, 2110, max, 640, 800, DISPLAY);
+  let y = p.number ? 2350 : 2060;
+  fit(c, first, x, y, max, 200, 500, DISPLAY);
+  if (last) fit(c, last, x, y += 210, max, 240, 800, DISPLAY);
+  c.fillRect(x, 2672, 180, 14);
+  if (p.team) fit(c, p.team, x, 2790, max, 100, 600, DISPLAY);
+  if (S.season) fit(c, S.season, x, 2880, max, 76, 500, DISPLAY);
+  return { td, pd };
+}
+
+async function preview() {
+  S.shown = false; const me = ++ticket, p = S.players[S.cur]; if (!p) return;
+  const st = S.st[S.cur], imgs = [];
+  for (const f of [st.file && S.photos.get(st.file), st.teamFile && S.teams.get(st.teamFile)]) imgs.push(f ? await loadImage(f).catch(() => null) : null);
+  if (me === ticket) {
+    const q = draw($('print').getContext('2d'), $('print').width / W, p, cropOf(S.cur), imgs[0]?.im, imgs[1]?.im);
+    $('print').setAttribute('aria-label', `Print for ${p.name}${p.number ? ', number ' + p.number : ''}. ${st.note}.`);
+    const low = [q.pd && q.pd < MIN_DPI && `player photo is ${q.pd}`, q.td && q.td < MIN_DPI && `team photo is ${q.td}`].filter(Boolean);
+    S.shown = (!st.file || !!imgs[0]) && (!st.teamFile || !!imgs[1]);
+    $('yes').disabled = S.busy || !S.shown;
+    const lost = [st.file && !imgs[0] && st.file, st.teamFile && !imgs[1] && st.teamFile].filter(Boolean);
+    $('quality').textContent = lost.length ? `Could not open ${lost.join(' or ')}. Load it again.` : low.length ? `May look soft in print: ${low.join(' and ')} pixels per inch. Aim for ${MIN_DPI} or more.` : '8 × 10 in at 300 pixels per inch. Drag the player photo to move it.';
+    $('quality').className = low.length || lost.length ? 'small warn' : 'small';
+  }
+  imgs.forEach(i => i?.free());
+}
+
+function options(sel, names, value, blank) {
+  sel.replaceChildren(new Option(blank, ''), ...names.map(n => new Option(n, n))); sel.value = value || '';
+}
+function render() {
+  S.st = status(); const st = S.st, p = S.players[S.cur], extra = spares(), ready = st.filter(s => s.ready).length;
+  $('count').textContent = `${ready} of ${st.length} ready to print`;
+  $('go').textContent = ready === st.length ? `Export ${ready} print${ready === 1 ? '' : 's'}` : `Export ${ready} ready print${ready === 1 ? '' : 's'}`;
+  $('go').disabled = S.busy || !ready;
+  $('spare').hidden = !extra.length; $('spareCount').textContent = `${extra.length} photo${extra.length === 1 ? '' : 's'} not used`; $('spareList').textContent = extra.join(', ');
+  $('nPhotos').textContent = `${S.photos.size} loaded`; $('nTeams').textContent = `${S.teams.size} loaded`;
+  $('list').replaceChildren(...S.players.map((q, i) => {
+    const li = document.createElement('li'), b = document.createElement('button'), n = document.createElement('b'), s = document.createElement('span');
+    n.textContent = `${q.number ? q.number + '  ' : ''}${q.name}`; s.className = 'small ' + (st[i].ready ? 'ok' : 'warn');
+    s.textContent = (st[i].ready ? ['Ready', st[i].note].filter(Boolean).join('. ') : st[i].note) + (q.team ? ` · ${q.team}` : '');
+    b.append(n, s); b.setAttribute('aria-current', i === S.cur); b.onclick = () => { S.cur = i; render(); $('list').children[i].firstChild.focus({ preventScroll: true }); };
+    li.append(b); return li;
+  }));
+  if (p) {
+    $('who').textContent = p.name; $('whichTeam').textContent = p.team || 'Team';
+    options($('pick'), [...S.photos.keys()].sort(), st[S.cur].file, 'Choose a photo');
+    options($('teamPick'), [...S.teams.keys()].sort(), st[S.cur].teamFile, 'Choose a photo');
+    const s = st[S.cur], askPlayer = s.status === 'check' || s.status === 'conflict', askTeam = !askPlayer && s.teamFile && !s.teamSure;
+    $('ask').hidden = !askPlayer && !askTeam;
+    $('askText').textContent = askPlayer ? `${s.note}. Is ${s.file} a photo of ${p.name}?` : `Is ${s.teamFile} the team photo for ${p.team || 'this team'}?`;
+    const c = cropOf(S.cur); for (const k of ['zoom', 'px', 'py']) $(k).value = c[k];
+    $('colour').value = colourOf(p.team); $('season').value = S.season;
+  }
+  preview();
+}
+
+function setRoster(text) {
+  const r = Core.readRoster(text); S.photos.clear(); S.teams.clear();
+  Object.assign(S, { players: r.players, skipped: r.skipped, pick: {}, crop: {}, teamPick: {}, colour: {}, season: '', cur: 0, sample: false });
+  $('sample').hidden = true; $('warn').textContent = r.problems.join('\n');
+}
+
+async function addPhotos(map, picks, files) {
+  const notes = [];
+  for (const f of files) {
+    const old = map.get(f.name);
+    if (old && old.size === f.size && old.lastModified === f.lastModified) continue;
+    try { const i = await loadImage(f), w = i.im.naturalWidth; i.free(); if (!w) throw new Error(`${f.name} is empty.`); } catch (e) { notes.push(e.message); continue; }
+    map.set(f.name, f);
+    if (old) { S.swapped.add(f); notes.push(`${f.name} was replaced with the one you just added. Check the players who use it.`); for (const k in picks) if (picks[k] === f.name) delete picks[k]; for (const k in S.crop) if (k.endsWith('|' + f.name)) delete S.crop[k]; }
+  }
+  return notes;
+}
+async function takeRoster(file) {
+  if (S.busy) return;
+  const had = !S.sample && S.photos.size + S.teams.size; setBusy(true);
+  try {
+    const text = await file.text();
+    if (text.includes('\uFFFD')) throw new Error('Some letters in this file are unreadable. In your spreadsheet, export it as "CSV UTF-8".');
+    setRoster(text); say(had ? 'New roster loaded. The photos from the last roster were removed.' : 'Roster loaded. Now add the photos.');
+  } catch (e) { say(e.message); }
+  setBusy(false); render();
+}
+async function takePhotos(which, files) {
+  if (S.busy) return;
+  if (!S.players.length) { say('Load your roster first.'); return; }
+  if (S.sample) { say('Load your roster first. The sample team is still showing.'); return; }
+  say('Reading photos…'); setBusy(true);
+  const notes = await addPhotos(S[which], which === 'photos' ? S.pick : S.teamPick, files);
+  say(notes.join('\n')); setBusy(false); render();
+}
+
+function save(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+
+async function buildZip(progress = () => {}) {
+  const st = S.st = status(), players = S.players, unused = spares(), names = Core.outputNames(S.players), zip = new Core.Zip(), cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d'), rows = [['Player', 'Number', 'Team', 'Result', 'Print file', 'Player photo', 'Team photo', 'Note']];
+  const total = st.filter(s => s.ready).length; let done = 0, team = null, teamKey = null;
+  try {
+    for (let i = 0; i < players.length; i++) {
+      const p = players[i], s = st[i]; let result = 'Skipped', note = s.note;
+      if (S.stop) return null;
+      if (s.ready) {
+        let img;
+        try {
+          if (teamKey !== s.teamFile) { team?.free(); team = null; teamKey = null; team = await loadImage(S.teams.get(s.teamFile)); teamKey = s.teamFile; }
+          img = await loadImage(S.photos.get(s.file));
+          const q = draw(c, 1, p, cropOf(i), img.im, team.im);
+          const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .93)); if (!blob) throw new Error('The browser ran out of memory.');
+          zip.add(names[i], Core.setJpegDpi(new Uint8Array(await blob.arrayBuffer()), DPI));
+          result = 'Printed'; note = Math.min(q.pd, q.td) < MIN_DPI ? `Low resolution: ${Math.min(q.pd, q.td)} pixels per inch` : s.note;
+        } catch (e) { result = 'Failed'; note = e.message; } finally { img?.free(); }
+        progress(++done, total);
+        if (zip.size > 3.5e9) throw new Error('This export is over 3.5 GB. Split the roster into smaller files.');
+      }
+      rows.push([p.name, p.number, p.team, result, result === 'Printed' ? names[i] : '', s.file || '', s.teamFile || '', note]);
+    }
+  } finally { team?.free(); }
+  for (const x of S.skipped) rows.push([x.text, '', '', 'Skipped', '', '', '', `Roster row ${x.row} ${x.why}`]);
+  for (const f of unused) rows.push(['', '', '', 'Unused photo', '', f, '', 'Not matched to any player or team']);
+  zip.add('Print report.csv', new TextEncoder().encode(Core.toCSV(rows)));
+  return { blob: new Blob(zip.finish(), { type: 'application/zip' }), rows };
+}
+async function exportAll() {
+  if (S.busy) return;
+  S.stop = false; setBusy(true); $('stop').hidden = false;
+  try {
+    const r = await buildZip((n, t) => say(`Making print ${n} of ${t}…`));
+    if (!r) say('Export stopped. No file was saved.');
+    else {
+      const n = k => r.rows.filter(x => x[3] === k).length, made = n('Printed'), soft = r.rows.filter(x => x[3] === 'Printed' && x[7].startsWith('Low')).length;
+      const rest = [n('Skipped') && `${n('Skipped')} skipped.`, n('Failed') && `${n('Failed')} failed.`, soft && `${soft} may look soft in print.`].filter(Boolean).join(' ');
+      if (!made) say(`No prints could be made, so nothing was saved. ${r.rows.find(x => x[3] === 'Failed')?.[7] || ''}`);
+      else { save(r.blob, 'Roster prints.zip'); say(`Roster prints.zip is downloading with ${made} print${made === 1 ? '' : 's'}. ${rest} Print report.csv in the ZIP has the details.`); }
+    }
+  } catch (e) { say(e.message); }
+  $('stop').hidden = true; setBusy(false); render(); $('go').focus();
+}
+
+$('fRoster').onchange = e => { if (e.target.files[0]) takeRoster(e.target.files[0]); e.target.value = ''; };
+$('fPhotos').onchange = async e => { const f = [...e.target.files]; e.target.value = ''; await takePhotos('photos', f); };
+$('fTeams').onchange = async e => { const f = [...e.target.files]; e.target.value = ''; await takePhotos('teams', f); };
+$('template').onclick = () => save(new Blob(['\uFEFFName,Number,Team,Photo\r\n'], { type: 'text/csv' }), 'Roster.csv');
+$('clear').onclick = () => { if (S.sample) return say('Load your roster to replace the sample team.'); S.photos.clear(); S.teams.clear(); S.pick = {}; S.teamPick = {}; S.crop = {}; say('All photos removed.'); render(); };
+$('yes').onkeydown = e => { if (e.repeat) e.preventDefault(); };
+$('yes').onclick = () => {
+  if (S.busy || !S.shown) return; // never confirm a photo that is not on screen yet
+  const s = S.st[S.cur], p = S.players[S.cur];
+  if (s.status === 'check' || s.status === 'conflict') S.pick[p.id] = s.file; else S.teamPick[p.team] = s.teamFile;
+  S.st = status();
+  if (S.st[S.cur].ready) { const n = S.players.length, order = S.players.map((_, k) => (S.cur + 1 + k) % n), next = order.find(k => !S.st[k].ready && (S.st[k].file || S.st[k].teamFile && !S.st[k].teamSure)); if (next !== undefined) S.cur = next; }
+  render(); ($('ask').hidden ? $('go') : $('yes')).focus();
+};
+$('pick').onchange = e => { S.pick[S.players[S.cur].id] = e.target.value; render(); };
+$('teamPick').onchange = e => { S.teamPick[S.players[S.cur].team] = e.target.value; render(); };
+$('colour').oninput = e => { S.colour[S.players[S.cur].team] = e.target.value; preview(); };
+$('season').oninput = e => { S.season = e.target.value; preview(); };
+for (const k of ['zoom', 'px', 'py']) $(k).oninput = e => { S.crop[cropKey(S.cur)] = { ...cropOf(S.cur), [k]: +e.target.value }; preview(); };
+$('go').onclick = exportAll; $('stop').onclick = () => { S.stop = true; };
+let drag = null;
+$('print').onpointerdown = e => { const r = $('print').getBoundingClientRect(), k = W / r.width, x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k, b = BOX.player;
+  if (!S.busy && x > b[0] && x < b[0] + b[2] && y > b[1] && y < b[1] + b[3]) { drag = { x: e.clientX, y: e.clientY, c: cropOf(S.cur), k: k / b[2] }; $('print').setPointerCapture(e.pointerId); } };
+$('print').onpointermove = e => { if (!drag) return; const lim = v => Math.min(1, Math.max(0, v)), id = cropKey(S.cur);
+  S.crop[id] = { ...drag.c, px: lim(drag.c.px - (e.clientX - drag.x) * drag.k), py: lim(drag.c.py - (e.clientY - drag.y) * drag.k) }; $('px').value = S.crop[id].px; $('py').value = S.crop[id].py; preview(); };
+$('print').onpointerup = $('print').onpointercancel = () => { drag = null; };
+
+// Sample pictures are drawn here, so no real child's photo ships with the kit.
+async function sample() {
+  const COL = '#8f1d2c', skins = ['#7a4a2e', '#c98f66', '#e2b48f', '#5a3422', '#b57a50', '#d9a57e'], hair = ['#1d1512', '#3a2417', '#8a5a2b', '#15100e', '#2a1a12', '#5d3a1e'];
+  const file = (cv, name) => new Promise(r => cv.toBlob(b => r(new File([b], name, { type: 'image/jpeg', lastModified: 1 })), 'image/jpeg', .9));
+  const field = (c, w, h) => { let g = c.createLinearGradient(0, 0, 0, h * .6); g.addColorStop(0, '#9cc7e6'); g.addColorStop(1, '#e6f1f6'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.fillStyle = '#4c7a5a'; c.beginPath(); c.moveTo(0, h * .58); c.bezierCurveTo(w * .3, h * .46, w * .6, h * .6, w, h * .5); c.lineTo(w, h); c.lineTo(0, h); c.fill(); c.fillStyle = '#5f9a4a'; c.fillRect(0, h * .66, w, h); };
+  const person = (c, x, y, s, i, n) => { c.save(); c.translate(x, y); c.scale(s, s);
+    c.fillStyle = COL; c.beginPath(); c.moveTo(-210, 620); c.bezierCurveTo(-230, 330, -200, 250, -80, 225); c.lineTo(80, 225); c.bezierCurveTo(200, 250, 230, 330, 210, 620); c.fill();
+    c.fillStyle = '#0002'; c.beginPath(); c.moveTo(60, 225); c.bezierCurveTo(200, 250, 230, 330, 210, 620); c.lineTo(110, 620); c.bezierCurveTo(130, 420, 120, 300, 60, 225); c.fill();
+    c.fillStyle = skins[i % 6]; c.beginPath(); c.roundRect(-46, 130, 92, 120, 40); c.fill(); c.beginPath(); c.ellipse(0, 50, 104, 128, 0, 0, 7); c.fill();
+    c.fillStyle = hair[i % 6]; c.beginPath(); c.moveTo(-112, 50); c.bezierCurveTo(-130, -110, 130, -110, 112, 50); c.bezierCurveTo(90, -20, -60, -10, -112, 50); c.fill();
+    c.strokeStyle = '#2a1a12'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.arc(0, 78, 38, .5, 2.64); c.stroke(); c.fillStyle = '#2a1a12'; for (const e of [-38, 38]) { c.beginPath(); c.arc(e, 48, 8, 0, 7); c.fill(); }
+    c.fillStyle = '#fff'; c.font = `800 170px ${DISPLAY}`; c.textAlign = 'center'; c.fillText(n, 0, 480); c.restore(); };
+  const P = [['Maya Ortiz', '4'], ['Theo Lindqvist', '7'], ['Amara Bello', '10'], ['Sam Whitaker', '12'], ['Priya Nair', '15'], ['Jonah Reyes', '21']];
+  setRoster('Name,Number,Team\n' + P.map(p => [...p, 'Riverside Foxes'].join()).join('\n'));
+  const mk = (w, h) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return [cv, cv.getContext('2d')]; };
+  for (let i = 0; i < 5; i++) { const [cv, c] = mk(900, 1200); field(c, 900, 1200); person(c, 450, 340, 1.4, i, P[i][1]); const f = await file(cv, P[i][0].toLowerCase().replace(' ', '_') + '.jpg'); S.photos.set(f.name, f); }
+  const [cv, c] = mk(2000, 1290); field(c, 2000, 1290); [[0, 480], [1, 1000], [2, 1520]].forEach(([i, x]) => person(c, x, 330, .95, i, P[i][1])); [[3, 330], [4, 1000], [5, 1670]].forEach(([i, x]) => person(c, x, 680, 1.05, i, P[i][1]));
+  const f = await file(cv, 'Riverside Foxes.jpg'); S.teams.set(f.name, f);
+  S.sample = true; $('sample').hidden = false; S.season = 'Fall season'; S.colour['Riverside Foxes'] = COL; setBusy(false); render();
+}
+setBusy(true);
+sample().catch(() => { S.players = []; S.photos.clear(); S.teams.clear(); $('sample').hidden = true; say('The sample team could not be drawn. Load your own roster to start.'); setBusy(false); });
+</script>
+</body>
+</html>
