@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roster Print Kit: free memory mates from a team roster</title>
+<meta name="description" content="A free browser tool for youth sports photographers. Load a team roster and player photos, and export an 8 × 10 memory mate for every player. Photos stay on your computer.">
+<meta property="og:title" content="Roster Print Kit"><meta property="og:description" content="One roster in, a print for every player out. Free, and your photos stay on your computer."><meta property="og:type" content="website">
+<style>
+:root{--red:#8f1d2c;--deep:#6f1320;--ink:#17140f;--soft:#5b554c;--sky:#cfe4f1;--ok:#1b6237;--warn:#8a4300;--disp:"Avenir Next Condensed","Arial Narrow","Roboto Condensed",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(40px,6vw,88px) max(20px,calc((100vw - 1180px)/2))}
+h1,h2{font-family:var(--disp);font-weight:800;line-height:1;margin:0;text-wrap:balance}
+h1{font-size:clamp(46px,7vw,88px)}h2{font-size:clamp(34px,4.4vw,54px);margin-bottom:16px}h3{font-size:19px;margin:0 0 4px}
+p{margin:0 0 14px;max-width:62ch}
+a{color:inherit}.btn{display:inline-block;min-height:52px;padding:13px 24px;border-radius:6px;font-weight:650;text-decoration:none;border:2px solid currentColor}
+.btn.solid{background:#fff;color:var(--red);border-color:#fff}
+:focus-visible{outline:3px solid #1f5fd6;outline-offset:3px;box-shadow:0 0 0 3px #fff}
+.hero{background:var(--red);color:#fff;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center;overflow:hidden}
+.hero p{font-size:20px;margin:22px 0 28px;max-width:34ch}.acts{display:flex;flex-wrap:wrap;gap:12px}
+.hero small{display:block;margin-top:18px;font-size:15px}
+.prints{position:relative;aspect-ratio:1/1.02}
+.prints img{position:absolute;width:62%;height:auto;border:1px solid #fff5;box-shadow:0 14px 34px #0006}
+.prints img:nth-child(1){left:0;top:20%;transform:rotate(-7deg)}.prints img:nth-child(2){right:0;top:18%;transform:rotate(7deg)}.prints img:nth-child(3){left:19%;top:4%}
+.try{background:var(--sky)}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,5vw,64px);align-items:start}
+.try label{display:block;font-weight:650;margin-bottom:6px}
+.try input{width:100%;font:600 20px/1.3 ui-monospace,Menlo,Consolas,monospace;padding:14px;border:2px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink)}
+.ex{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ex button{font:15px/1.3 inherit;min-height:44px;padding:8px 12px;border:1px solid var(--ink);border-radius:6px;background:transparent;color:var(--ink);cursor:pointer}
+.ex button:hover{background:#fff}
+#rows{list-style:none;margin:0;padding:0;background:#fff;border-radius:8px;overflow:hidden}
+#rows li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 14px;padding:14px 18px;border-top:1px solid #dfe3e6;align-items:center}#rows li:first-child{border:0}
+#rows .n{font:800 34px/1 var(--disp);color:var(--red);grid-row:span 2}#rows b{font-size:18px}#rows .r{font-size:15px;color:var(--soft)}
+#rows .matched{background:#e6f3ea}#rows .matched .r{color:var(--ok);font-weight:650}#rows .check,#rows .conflict{background:#fff2dd}#rows .check .r,#rows .conflict .r{color:var(--warn);font-weight:650}
+.shot{width:100%;height:auto;display:block;border:1px solid #d6d2cb;border-radius:8px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px clamp(28px,5vw,64px);margin-top:36px}.facts p{color:var(--soft);margin:0}
+.ask{background:var(--ink);color:#fff}
+footer{padding:26px max(20px,calc((100vw - 1180px)/2));font-size:15px;color:var(--soft)}
+@media(max-width:820px){.hero,.grid{grid-template-columns:minmax(0,1fr)}.prints{max-width:460px;width:100%;margin-inline:auto}}
+@media(max-width:560px){.facts{grid-template-columns:minmax(0,1fr)}.btn{width:100%;text-align:center}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+<section class="band hero">
+<div><h1>One roster in. A print for every player out.</h1>
+<p>Roster Print Kit makes 8 × 10 memory mates for a whole team, right in your browser.</p>
+<div class="acts"><a class="btn solid" href="kit.html">Open the kit</a><a class="btn" href="Roster-Print-Kit.zip" download>Download it</a></div>
+<small>Free test version. No account needed.</small></div>
+<div class="prints"><img src="print-1.jpg" width="800" height="1000" alt="Sample print for Maya Ortiz, number 4"><img src="print-2.jpg" width="800" height="1000" alt="Sample print for Theo Lindqvist, number 7"><img src="print-3.jpg" width="800" height="1000" alt="Sample print for Amara Bello, number 10"></div>
+</section>
+<section class="band try"><div class="grid">
+<div><h2>Try to fool it</h2>
+<p>The worst mistake on picture day is the wrong child on a print. The kit uses a photo by itself only when the match is clear. Otherwise it asks you.</p>
+<label for="file">Type a photo file name</label><input id="file" value="Maya Ortiz.jpg" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80">
+<div class="ex" id="ex"></div></div>
+<ul id="rows" aria-live="polite" aria-label="How each player on the sample roster is matched"></ul>
+</div></section>
+<section class="band"><div class="grid">
+<div><h2>Load, check, export</h2><p>Load a CSV roster, the player photos and one photo for each team. Fix anything it asks about, move the crop if you need to, and export the whole team at once.</p><p>You get a ZIP with a folder for each team, and a report that lists anyone who was skipped.</p></div>
+<img class="shot" src="screenshot.png" width="1360" height="1000" loading="lazy" alt="The kit with a sample team: files on the left, print preview in the middle, player list on the right"></div>
+<div class="facts">
+<div><h3>Photos stay with you</h3><p>The kit has no upload. It runs on your computer, and the downloaded copy works offline.</p></div>
+<div><h3>Print size</h3><p>2400 × 3000 pixel JPEGs at 300 pixels per inch. It warns you when a photo may look soft.</p></div>
+<div><h3>Still a test version</h3><p>It has been tested with generated images, not on a real job. Look over every print before you order.</p></div>
+<div><h3>What it can't do yet</h3><p>There is one layout and one size. It has not been tested in Safari or Firefox, or on Windows.</p></div>
+</div></section>
+<section class="band ask"><h2>What would make this worth paying for?</h2><p>More layouts, your studio logo, other sizes, a lab's exact specs? Tell me what you need, and what you use today. The kit is free, and nothing is for sale here.</p><p id="askLink" hidden><a class="btn" id="issue" href="#">Tell me on GitHub</a></p><p>GitHub posts are public, so please leave out real player names, photos and rosters.</p></section>
+</main>
+<footer>The people and team in the samples are made up. Free to use for paid photography work, under the PolyForm Shield license.</footer>
+<script src="core.js"></script>
+<script>
+{
+const team = [['Maya Ortiz', '4'], ['Theo Lindqvist', '7'], ['Ana Lee', '10'], ['Ana Lee Carter', '12']].map(([name, number]) => ({ name, number, team: 'Foxes', photo: '' }));
+const examples = ['Maya Ortiz.jpg', 'IMG_4032 Theo Lindqvist.jpg', 'Ortiz Maya.jpg', '7.jpg', 'Ana Lee Carter.jpg', 'Ana Lee Smith.jpg', 'Theo Lindqvist 12.jpg'];
+const $ = id => document.getElementById(id), say = { matched: 'Used automatically', missing: 'No photo' };
+const show = () => {
+  const f = $('file').value.trim();
+  $('rows').replaceChildren(...Core.matchPhotos(team, f ? [f] : []).map((m, i) => {
+    const li = document.createElement('li'); li.className = m.status;
+    for (const [tag, cls, text] of [['span', 'n', team[i].number], ['b', '', team[i].name], ['span', 'r', say[m.status] || `Asks you first. ${m.note}.`]]) { const e = document.createElement(tag); e.className = cls; e.textContent = text; li.append(e); }
+    return li;
+  }));
+};
+$('ex').append(...examples.map(t => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { $('file').value = t; show(); }; return b; }));
+$('file').oninput = show; show();
+// On GitHub Pages the address gives the owner and project, so the feedback link needs no setup.
+const who = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname), repo = location.pathname.split('/')[1];
+if (who && repo) { $('issue').href = `https://github.com/${who[1]}/${repo}/issues/new/choose`; $('askLink').hidden = false; }
+}
+</script>
+</body>
+</html>
